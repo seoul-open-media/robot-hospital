@@ -145,7 +145,8 @@ RELEASES = [
     {"tag_name": "rust/v0.5.5", "published_at": "2026-09-04T00:00:00Z", "assets": []},
     {"tag_name": "cpp/v1.0.0", "published_at": "2026-10-01T00:00:00Z", "assets": []},
     {"tag_name": "firmware/v1.2.1", "published_at": "2026-12-04T00:00:00Z", "prerelease": False,
-     "assets": [{"name": "20261204-moteus-ea491ba2.elf", "browser_download_url": "https://e/new.elf"},
+     "assets": [{"name": "20261204-bootloader-ea491ba2.elf", "browser_download_url": "x"},
+                {"name": "20261204-moteus-ea491ba2.elf", "browser_download_url": "https://e/new.elf"},
                 {"name": "notes.txt", "browser_download_url": "x"}]},
     {"tag_name": "firmware/v1.2.0", "published_at": "2026-11-09T00:00:00Z",
      "assets": [{"name": "20261109-moteus-7dddb44c.elf", "browser_download_url": "https://e/old.elf"}]},
@@ -187,6 +188,24 @@ def test_pick_asset_prefers_board_specific_then_generic():
     assert fwmod.pick_asset(mixed)["name"] == "20261109-moteus-x.elf"
     assert fwmod.pick_asset(mixed, "r4")["name"] == "20261109-moteus-x.elf"
     assert fwmod.pick_asset([{"name": "notes.txt"}]) is None
+
+
+def test_pick_asset_never_picks_the_bootloader():
+    """릴리스에는 부트로더 .elf 가 같이 들어 있다 (mjbots Discord 에서 확인한 실제 이름)."""
+    sha = "c37aeed0e617c2bbb261b592f16ef0d44f491e14"
+    assets = [{"name": f"20260121-bootloader-{sha}.elf"}, {"name": f"20260121-moteus-{sha}.elf"}]
+    for board in (None, "r4", "c1"):
+        got = fwmod.pick_asset(assets, board)
+        assert got is not None and "moteus" in got["name"] and "bootloader" not in got["name"], board
+    # 부트로더만 있으면 아무것도 고르지 않는다
+    assert fwmod.pick_asset([{"name": f"20260121-bootloader-{sha}.elf"}]) is None
+
+
+def test_latest_release_refuses_a_bootloader_only_release():
+    rel = [{"tag_name": "firmware/v9.9.9", "published_at": "2027-06-01T00:00:00Z",
+            "assets": [{"name": "20270601-bootloader-abc.elf", "browser_download_url": "x"}]}]
+    with pytest.raises(RuntimeError):
+        fwmod.latest_release(fetch=lambda url: rel)
 
 
 def test_pick_asset_does_not_mistake_sha_hex_for_a_board_name():

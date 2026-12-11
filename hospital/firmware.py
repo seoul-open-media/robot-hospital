@@ -25,6 +25,12 @@ PRERELEASE_RE = re.compile(r"(-rc|rc\.|alpha|beta)", re.I)
 # 보드 이름은 구분자로 둘러싸인 토큰일 때만 인정한다. 그냥 (r4|c1|...) 로 찾으면
 # 커밋 SHA 안의 16진수(…4113c1a8…)를 보드 이름으로 착각해서 공용 .elf 를 놓친다.
 BOARD_RE = re.compile(r"[-_](r4|r5|c1|n1|x1)(?=[-_.]|$)", re.I)
+# 릴리스에는 펌웨어와 부트로더가 같이 들어 있다 (mjbots Discord #ibulltit 에서 확인한 실제 이름):
+#   20260121-moteus-c37aeed0e617c2bbb261b592f16ef0d44f491e14.elf      ← 펌웨어
+#   20260121-bootloader-c37aeed0e617c2bbb261b592f16ef0d44f491e14.elf  ← 부트로더
+# 부트로더를 펌웨어로 올리면 안 되므로 이름으로 반드시 걸러낸다.
+FIRMWARE_NAME_RE = re.compile(r"[-_]moteus[-_]", re.I)
+NOT_FIRMWARE_RE = re.compile(r"(bootloader|bl[-_]|debug|symbols)", re.I)
 CACHE = Path(os.environ.get("HOSPITAL_FW_CACHE", Path.home() / ".cache" / "robot-hospital" / "firmware"))
 LOCAL_DIRS = [CACHE, Path.home() / "Downloads"]
 DATE_RE = re.compile(r"^(\d{8})-moteus-")
@@ -80,9 +86,13 @@ def pick_asset(assets: list[dict], board: str | None = None) -> dict | None:
     보드별 .elf 가 따로 올라오는 릴리스에서 엉뚱한 보드 펌웨어를 올리면 안 되므로,
     '첫 번째 .elf' 같은 추측은 하지 않는다.
     """
-    elfs = [a for a in assets if a.get("name", "").endswith(".elf")]
+    elfs = [a for a in assets if a.get("name", "").endswith(".elf")
+            and not NOT_FIRMWARE_RE.search(a["name"])]
     if not elfs:
         return None
+    named = [a for a in elfs if FIRMWARE_NAME_RE.search(a["name"])]
+    if named:
+        elfs = named
     generic = [a for a in elfs if not BOARD_RE.search(a["name"])]
     if board:
         for a in elfs:
