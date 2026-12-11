@@ -11,7 +11,8 @@ FAULTS = {
     35: ("엔코더 폴트", "엔코더 값이 자석이 있는 상태와 맞지 않음. 엔코더 배선·자석 확인."),
     36: ("모터 미설정", "캘리브레이션을 안 한 모터. hospital setup 으로 캘리브레이션."),
     37: ("PWM 주기 초과", "펌웨어 내부 오류. 펌웨어 버전 확인."),
-    38: ("FET 과열", "드라이버 온도가 servo.fault_temperature 초과. 부하·PID·환기 확인."),
+    38: ("과열", "드라이버(FET) 온도가 servo.fault_temperature 초과. 부하·PID·환기 확인. "
+         "※ 펌웨어 v1.2.0 이전에는 모터 과열도 38로 보고했으므로, 268 등 구형 펌웨어에서 38이 뜨면 모터 온도센서도 확인."),
     39: ("위치 한계 밖에서 시작", "servopos.position_min/max 범위 밖에서 위치제어 시작."),
     40: ("저전압", "전압이 너무 낮음. 배터리 충전 상태 확인."),
     41: ("동작 중 설정 변경", "구동 중에 정지가 필요한 설정이 바뀜. 정지 후 다시 명령."),
@@ -24,8 +25,12 @@ FAULTS = {
     48: ("한계값 오류", "position_min/max 가 유효 범위 밖."),
     49: ("위치 오차 초과", "servo.fault_position_error 초과. 기구 걸림 또는 PID 확인."),
     50: ("속도 오차 초과", "servo.fault_velocity_error 초과."),
-    51: ("FET 접합부 과열", "추정 접합부 온도 초과."),
-    52: ("모터 과열", "servo.motor_fault_temperature 초과. 온도센서 값이 이상하면 servo.motor_thermistor_ohm=47000 확인."),
+    51: ("FET 접합부 과열", "v1.2.0에서 추가된 접합부 온도 추정기가 한계를 넘음 "
+         "(servo.fet_junction_fault_temperature). 제한이 걸릴 때는 limit code 106. "
+         "전원 투입 후 약 1분간은 추정치가 안정되지 않아 순간 전류가 제한됨 — "
+         "즉시 구동이 필요하면 servo.fet_junction_hot_start 를 false 로 두는 선택지가 있음(팀 결정 필요)."),
+    52: ("모터 과열", "servo.motor_fault_temperature 초과. 온도센서 값이 이상하면 servo.motor_thermistor_ohm=47000 확인. "
+         "v1.2.0부터 쓰이는 코드 (그 이전에는 38로 보고)."),
 }
 
 MODES = {
