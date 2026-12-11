@@ -1,0 +1,27 @@
+# 로봇별 모터 번호 지도
+#
+#   hospital setup --robot gf3 --motor 4      → CAN id 4, 프로파일·레이어 자동 선택
+#   hospital map gf3                          → 표로 보기
+#   hospital diag --robot gf3                 → 전체 모터를 지도와 비교
+#
+# 모터 번호 = CAN id. sign·감속비는 2026-07-11 구글 시트
+# "GF3 motor sign and output ratio" 를 기준으로 했다.
+
+gf3:
+  name: "GF3"
+  source: "구글 시트 GF3 motor sign and output ratio (2026-07-11, #project-gf3) + Slack 2025-12 · 2026-01 · 2026-05"
+  motors:
+    1:  {joint: "왼팔 어깨 Z",        profile: middle_2026,       layers: [sign_neg, lownoise],                  check: "중형인지 확인 필요"}
+    2:  {joint: "왼팔 어깨 XY (디퍼렌셜)", profile: middle_2026,       layers: [sign_neg, lownoise]}
+    3:  {joint: "왼팔 어깨 XY (디퍼렌셜)", profile: middle_2026,       layers: [sign_pos, lownoise]}
+    4:  {joint: "왼팔 팔꿈치 (디퍼렌셜)", profile: small_c1_4108_24v, layers: [sign_neg, ratio_direct]}
+    5:  {joint: "왼팔 팔꿈치 (디퍼렌셜)", profile: small_c1_4108_24v, layers: [sign_pos, ratio_direct]}
+    6:  {joint: "왼팔 손목",            profile: small_c1_4108_24v, layers: [sign_pos, ratio_direct, pid_direct]}
+    7:  {joint: "오른팔 어깨 Z",        profile: middle_2026,       layers: [sign_neg, lownoise],                  check: "중형인지 확인 필요"}
+    8:  {joint: "오른팔 어깨 XY (디퍼렌셜)", profile: middle_2026,       layers: [sign_neg, lownoise]}
+    9:  {joint: "오른팔 어깨 XY (디퍼렌셜)", profile: middle_2026,       layers: [sign_pos, lownoise]}
+    10: {joint: "오른팔 팔꿈치 (디퍼렌셜)", profile: small_c1_4108_24v, layers: [sign_neg, ratio_direct]}
+    11: {joint: "오른팔 팔꿈치 (디퍼렌셜)", profile: small_c1_4108_24v, layers: [sign_pos, ratio_direct]}
+    12: {joint: "오른팔 손목",           profile: small_c1_4108_24v, layers: [sign_pos, ratio_direct, pid_direct]}
+    13: {joint: "목 (디퍼렌셜)",         profile: gf3_neck_2025,     layers: [sign_neg]}
+    14: {joint: "목 (디퍼렌셜)",         profile: gf3_neck_2025,     layers: [sign_pos]}

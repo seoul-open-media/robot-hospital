@@ -1,0 +1,137 @@
+# 로봇 병원 2.0 — 액추에이터 프로파일
+#
+# 프로파일 = 레이어(cfg 파일) 목록. 위에서 아래로 덮어쓴다 (나중 값이 이긴다).
+# setup 시 --layer 로 선택 레이어(sign, pid 등)를 추가할 수 있다.
+# 로봇별 모터 번호 → 프로파일·레이어 대응은 robots.yaml 에 있다 (GF3 등).
+#
+# common_layers : 캘리브레이션 *전에* 올리는 값 (엔코더·aux 설정 등)
+# layers        : 캘리브레이션 *후에* 올리는 값 (PID, 감속비, 방향 등)
+# options       : --layer 로 고를 수 있는 레이어 이름 → 파일
+# firmware      : latest (스튜디오 원칙, 기본값) | .elf 경로 | null(검사 안 함)
+# board         : r4 | c1 … 릴리스에 보드별 .elf 가 따로 있을 때 고르는 데 사용
+# min_voltage   : diag 에서 이 전압보다 낮으면 경고 (Fault 33·40 예방)
+# conf_version  : cfg 값이 어느 펌웨어 기준으로 쓰였는지 (기본 0x0107 = 263).
+#                 기기 펌웨어가 더 새것이면 hospital/compat.py 가 키·단위를 자동 변환한다.
+#                 파일별로 다르면 cfg 머리에  # conf-version: 0x010c  를 적는다.
+
+small_2023:
+  description: "소형 기어드 액추에이터 (아해 발 / 구 GF3 팔 소형, 감속비 0.018307)"
+  controller: "moteus R4"
+  board: r4
+  firmware: latest
+  min_voltage: 22.0
+  common_layers: [small_common_2026.cfg]
+  layers: [small_individual_2023.cfg]
+  options:
+    sign_neg: sign_diff_left.cfg
+    sign_pos: sign_diff_right.cfg
+    diff_left: sign_diff_left.cfg
+    diff_right: sign_diff_right.cfg
+    ratio_direct: ratio_direct.cfg
+    pid_direct: pid_direct_4_1.cfg
+  calibrate:
+    bw_hz: 1000
+    warn: "몸체에서 분리(무부하) + 외부 엔코더 장착 상태에서만 캘리브레이션"
+  zero_external_encoder: true
+  test_move: {velocity: 0.1, max_torque: 30, seconds: 2}
+
+middle_2026:
+  description: "중형 액추에이터 (MJ5208 + R4, 아해/GF3 어깨 공용 conf_middle)"
+  controller: "moteus R4"
+  board: r4
+  firmware: latest
+  min_voltage: 22.0
+  common_layers: [middle_2026.cfg]
+  layers: []
+  options:
+    sign_neg: sign_diff_left.cfg
+    sign_pos: sign_diff_right.cfg
+    diff_left: sign_diff_left.cfg
+    diff_right: sign_diff_right.cfg
+    lownoise: pid_lownoise_2026_05.cfg
+    v12: pid_12v_2025.cfg
+  calibrate:
+    bw_hz: 1000
+    warn: "몸체에서 분리(무부하) + 외부 엔코더 장착 상태에서만 캘리브레이션"
+  zero_external_encoder: true
+  test_move: {velocity: 0.1, max_torque: 5, seconds: 2}
+
+small_c1_4108_24v:
+  description: "소형 4008/4108 + moteus C1, 24V (2026 GF3 팔꿈치·손목)"
+  controller: "moteus C1"
+  board: c1
+  firmware: latest
+  min_voltage: 22.0
+  # TODO: 비공개 저장소 2026_Moteus/Moteus2026/conf/4108_C1_24V 의 값을
+  #       layers/small_c1_4108_24v.cfg 로 옮겨야 사용 가능. 파일이 없으면 setup 이 멈춘다.
+  common_layers: [small_c1_4108_24v.cfg]
+  layers: []
+  options:
+    sign_neg: sign_diff_left.cfg
+    sign_pos: sign_diff_right.cfg
+    ratio_direct: ratio_direct.cfg
+    pid_direct: pid_direct_4_1.cfg
+  calibrate:
+    bw_hz: 1000
+    warn: "몸체에서 분리(무부하) + 외부 엔코더 장착 상태에서만 캘리브레이션"
+  zero_external_encoder: true
+  test_move: {velocity: 0.1, max_torque: 5, seconds: 2}
+
+c1_5008_24v:
+  description: "아해용 5008 + moteus C1, 24V"
+  controller: "moteus C1"
+  board: c1
+  firmware: latest
+  min_voltage: 22.0
+  # TODO: 비공개 저장소 2026_Moteus/Moteus2026/conf/5008_C1_24V/conf.sh 의 값을
+  #       layers/c1_5008_24v.cfg 로 옮겨야 사용 가능.
+  common_layers: [c1_5008_24v.cfg]
+  layers: []
+  options:
+    sign_neg: sign_diff_left.cfg
+    sign_pos: sign_diff_right.cfg
+  calibrate:
+    bw_hz: 1000
+    warn: "몸체에서 분리(무부하) 상태에서만 캘리브레이션"
+  zero_external_encoder: false
+  test_move: {velocity: 0.1, max_torque: 5, seconds: 2}
+
+gf3_neck_2025:
+  description: "GF3 목 13·14번 (2024 공통값 + 2025-12 펌웨어 268 세팅)"
+  controller: "moteus R4"
+  board: r4
+  firmware: latest
+  min_voltage: 22.0
+  common_layers: [gf3_arm_2024/common.cfg]
+  layers: [gf3_neck_2025.cfg, gf3_arm_2024/slip_neck.cfg]
+  options:
+    sign_neg: sign_diff_left.cfg
+    sign_pos: sign_diff_right.cfg
+  calibrate:
+    bw_hz: 1000
+    warn: "몸체에서 분리(무부하) + 외부 엔코더 장착 상태에서만 캘리브레이션"
+  zero_external_encoder: true
+  test_move: {velocity: 0.1, max_torque: 5, seconds: 2}
+
+gf3_arm_2024:
+  description: "(보관용) GF3 팔·목 2024 설정 — random-entity/o_proj_swtl_ezpmmoteus"
+  controller: "moteus R4 (pi3hat / fdcanusb)"
+  board: r4
+  firmware: latest
+  min_voltage: 22.0
+  common_layers: [gf3_arm_2024/common.cfg]
+  layers: []
+  options:
+    sgn_saj: gf3_arm_2024/sgn_saj.cfg
+    sgn_dj_l: gf3_arm_2024/sgn_dj_l.cfg
+    sgn_dj_r: gf3_arm_2024/sgn_dj_r.cfg
+    shoulder_z: [gf3_arm_2024/pid_shoulder_z.cfg, gf3_arm_2024/slip_shoulder_z.cfg]
+    shoulder_xy: [gf3_arm_2024/pid_shoulder_xy.cfg, gf3_arm_2024/slip_shoulder_xy.cfg]
+    elbow: [gf3_arm_2024/pid_elbow.cfg, gf3_arm_2024/slip_elbow.cfg]
+    wrist: [gf3_arm_2024/pid_wrist.cfg, gf3_arm_2024/slip_wrist.cfg]
+    neck: [gf3_arm_2024/pid_neck.cfg, gf3_arm_2024/slip_neck.cfg]
+  calibrate:
+    bw_hz: 1000
+    warn: "몸체에서 분리(무부하) + 외부 엔코더 장착 상태에서만 캘리브레이션"
+  zero_external_encoder: true
+  test_move: {velocity: 0.1, max_torque: 5, seconds: 2}
